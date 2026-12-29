@@ -45,3 +45,9 @@ Five synthetic invoices cover PDF, JPEG, PNG, zero tax, decimal prices and discr
     docker run --rm -p 127.0.0.1:8000:8000 -e TENSORPASS_SITE_KEY invoicelens-ai
 
 For hosting, set APP_HOST to the exact hostname without scheme or path and register a TensorPass site key for it. PORT defaults to 8000. Put upload size limits, rate limiting and HTTPS in front of the service before opening it to public traffic. The development server is for local testing only.
+
+## Render quick start
+
+[Deploy on Render](https://render.com/deploy?repo=https://github.com/Fareed04/InvoiceLens-AI)
+
+Use the free Docker web service defined in render.yaml. After the service starts, register its exact hostname with TensorPass and set TENSORPASS_SITE_KEY in the service environment. Redeploy and test the chat. No portfolio key is included. The health endpoint is /health. Auto-deploys are disabled. The demo limits requests per endpoint per worker, so use synthetic documents only.

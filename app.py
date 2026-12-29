@@ -4,7 +4,25 @@ from pathlib import Path
 from django.conf import settings
 BASE=Path(__file__).resolve().parent
 LOCAL_KEY=(BASE/'.local-site-key').read_text().strip() if (BASE/'.local-site-key').exists() else ''
-settings.configure(SECRET_KEY=secrets.token_hex(),ROOT_URLCONF=__name__,ALLOWED_HOSTS=['localhost','127.0.0.1']+os.getenv('APP_HOST','').split(','),MIDDLEWARE=['django.middleware.csrf.CsrfViewMiddleware'],TEMPLATES=[dict(BACKEND='django.template.backends.django.DjangoTemplates',DIRS=[BASE],OPTIONS={"loaders":["django.template.loaders.filesystem.Loader"]})],FILE_UPLOAD_MAX_MEMORY_SIZE=9000000)
+HOST=os.getenv('RENDER_EXTERNAL_HOSTNAME','')
+class RequestLimits:
+    def __init__(self,get_response):
+        self.get_response=get_response
+    def __call__(self,request):
+        if request.method=='POST':
+            size=request.META.get('CONTENT_LENGTH') or ''
+            limit=8100000 if request.path=='/extract' else 500000
+            if not size.isdigit() or len(size)>9 or int(size)>limit:
+                return JsonResponse({'error':'Request too large or missing content length.'},status=413)
+            if HOST:
+                from django.core.cache import cache
+                key='demo:'+request.path
+                cache.add(key,0,60)
+                if cache.incr(key)>20:
+                    return JsonResponse({'error':'Demo busy. Retry in one minute.'},status=429)
+        return self.get_response(request)
+
+settings.configure(SECRET_KEY=os.getenv('DJANGO_SECRET_KEY') or secrets.token_hex(),ROOT_URLCONF=__name__,ALLOWED_HOSTS=['localhost','127.0.0.1',HOST]+os.getenv('APP_HOST','').split(','),MIDDLEWARE=['django.middleware.security.SecurityMiddleware',__name__+'.RequestLimits','django.middleware.csrf.CsrfViewMiddleware','django.middleware.clickjacking.XFrameOptionsMiddleware'],DATA_UPLOAD_MAX_NUMBER_FILES=1,CSRF_COOKIE_SECURE=bool(HOST),CSRF_TRUSTED_ORIGINS=['https://'+HOST] if HOST else [],TEMPLATES=[dict(BACKEND='django.template.backends.django.DjangoTemplates',DIRS=[BASE],OPTIONS={"loaders":["django.template.loaders.filesystem.Loader"]})],FILE_UPLOAD_MAX_MEMORY_SIZE=9000000)
 import django
 django.setup()
 from django.core.wsgi import get_wsgi_application
@@ -61,6 +79,6 @@ def excel(request):
     book.save(out)
     return HttpResponse(out.getvalue(),content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
-urlpatterns=[path('',home),path('extract',upload),path('excel',excel),path('assets/<str:path>',serve,{'document_root':BASE/'assets'})]
+urlpatterns=[path('health',lambda request:JsonResponse({'status':'ok'})),path('',home),path('extract',upload),path('excel',excel),path('assets/<str:path>',serve,{'document_root':BASE/'assets'})]
 if __name__=='__main__':
     execute_from_command_line([sys.argv[0],'runserver','127.0.0.1:8091','--noreload'])
