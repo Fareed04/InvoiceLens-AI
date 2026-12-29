@@ -1,0 +1,11 @@
+.local-site-key
+.env*
+__pycache__/
+.mpl/
+*.pyc
+actual.json
+preview.png
+index.html
+review.js
+.venv/
+venv/

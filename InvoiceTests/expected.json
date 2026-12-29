@@ -1,0 +1,117 @@
+{
+  "HL-204.pdf": {
+    "vendor": "Harbourleaf Paper",
+    "number": "HL-204",
+    "date": "12/12/2026",
+    "tax": 4875,
+    "total": 71875,
+    "items": [
+      [
+        "Copy paper",
+        4,
+        12500,
+        50000
+      ],
+      [
+        "Toner",
+        2,
+        7500,
+        15000
+      ]
+    ],
+    "printedSubtotal": 65000,
+    "difference": 2000
+  },
+  "OD-352.png": {
+    "vendor": "Orchid Desk Supply",
+    "number": "OD-352",
+    "date": "13/12/2026",
+    "tax": 0,
+    "total": 72000,
+    "items": [
+      [
+        "Desk lamps",
+        3,
+        18000,
+        54000
+      ],
+      [
+        "Cable trays",
+        4,
+        4500,
+        18000
+      ]
+    ],
+    "printedSubtotal": 72000,
+    "difference": 0
+  },
+  "KR-618.jpg": {
+    "vendor": "Kora Ridge Services",
+    "number": "KR-618",
+    "date": "14/12/2026",
+    "tax": 6000,
+    "total": 84500,
+    "items": [
+      [
+        "Site visits",
+        2,
+        35000,
+        70000
+      ],
+      [
+        "Repairs",
+        1,
+        10000,
+        10000
+      ]
+    ],
+    "printedSubtotal": 80000,
+    "difference": -1500
+  },
+  "CM-475.pdf": {
+    "vendor": "Cedar Mile Packaging",
+    "number": "CM-475",
+    "date": "15/12/2026",
+    "tax": 1500,
+    "total": 22500,
+    "items": [
+      [
+        "Cartons",
+        20,
+        850,
+        18000
+      ],
+      [
+        "Tape",
+        5,
+        600,
+        3000
+      ]
+    ],
+    "printedSubtotal": 21000,
+    "difference": 1000
+  },
+  "CP-931.pdf": {
+    "vendor": "Creekline Print",
+    "number": "CP-931",
+    "date": "16/12/2026",
+    "tax": 1946.81,
+    "total": 27904.31,
+    "items": [
+      [
+        "Booklets",
+        15,
+        1250.5,
+        18757.5
+      ],
+      [
+        "Posters",
+        3,
+        2400,
+        7200
+      ]
+    ],
+    "printedSubtotal": 25957.5,
+    "difference": 0
+  }
+}

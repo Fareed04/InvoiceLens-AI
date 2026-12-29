@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!app.py
+!invoices.py
+!workspace.html
+!assets/
+!assets/**
