@@ -5,3 +5,6 @@
 !workspace.html
 !assets/
 !assets/**
+!InvoiceTests/
+!InvoiceTests/**
+!test_cases.py

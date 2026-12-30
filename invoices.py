@@ -1,4 +1,6 @@
 import re
+import os
+import time
 import subprocess
 from io import BytesIO
 from PIL import Image, ImageOps
@@ -10,11 +12,17 @@ def ocr(data):
         image = ImageOps.exif_transpose(im).convert('L')
         image.thumbnail((3000,3000))
         buf=BytesIO()
-        image.save(buf,'PNG')
+        image.save(buf,'PPM')
     return run(buf.getvalue(),'tesseract','stdin','stdout','--psm','6').decode('utf8','replace')
 
 def run(data,*args):
-    return subprocess.run(args,input=data,capture_output=True,check=True,timeout=20).stdout
+    started=time.monotonic()
+    try:
+        return subprocess.run(args,input=data,capture_output=True,check=True,
+                              env={**os.environ,'OMP_THREAD_LIMIT':'1'},
+                              timeout=65 if args[0]=='tesseract' else 20).stdout
+    finally:
+        print(f'Invoice stage {args[0]} {time.monotonic()-started:.2f}s',flush=True)
 
 def extract(data):
     if data.startswith(b'%PDF-'):

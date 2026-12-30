@@ -68,7 +68,7 @@ function render(){
  $('#xlsx').disabled=$('#csv').disabled=!valid
  return d
 }
-const post=(path,body)=>fetch(path,{method:'POST',body,headers:{'X-CSRFToken':$('[name=csrfmiddlewaretoken]').value}})
+const post=(path,body,signal)=>fetch(path,{signal,method:'POST',body,headers:{'X-CSRFToken':$('[name=csrfmiddlewaretoken]').value}})
 $('#upload').onclick=()=>$('#file').click()
 // Older running Django processes can serve the previous template with current assets.
 if(!$('#drop')) {
@@ -120,10 +120,12 @@ async function importInvoice(file){
  const data=new FormData();data.append('file',file)
  $('#upload').disabled=$('#demo').disabled=$('#drop').disabled=true
  $('.editor').inert=true
- $('#notice').textContent='Reading invoice locally…'
+ $('#notice').textContent='Reading invoice on the server. Scans may take a minute…'
  try{
   if(file.size>8000000)throw Error('Choose a file up to 8 MB.')
-  const res=await post('/extract',data), payload=await res.json()
+  const res=await post('/extract',data,AbortSignal.timeout(145000))
+  if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Server unavailable. Refresh the page and retry.')
+  const payload=await res.json()
   if(!res.ok)throw Error(payload.error)
   preview(file)
   load(payload.doc,payload.text,'Imported invoice')

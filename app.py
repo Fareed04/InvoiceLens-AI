@@ -53,7 +53,14 @@ def upload(request):
         msg=str(e)
     except FileNotFoundError:
         msg='Install Poppler and Tesseract and check your PATH.'
-    except (OSError,subprocess.SubprocessError,Image.DecompressionBombError,TypeError):
+    except subprocess.TimeoutExpired as err:
+        print('Invoice timeout',err.cmd[0],flush=True)
+        return JsonResponse({'error':'Processing timed out. Retry with a single page or a smaller image.'},status=504)
+    except subprocess.CalledProcessError as err:
+        print('Invoice process failed',err.cmd[0],err.returncode,flush=True)
+        msg='OCR failed. Try a clear PNG or JPG.' if err.cmd[0]=='tesseract' else 'Could not open this PDF. Try an unlocked PDF or export the page as an image.'
+    except (OSError,subprocess.SubprocessError,Image.DecompressionBombError,TypeError) as err:
+        print('Invoice read error',type(err).__name__,flush=True)
         msg='Could not read this file. Try a clear image or an unlocked PDF.'
     return JsonResponse({'error':msg},status=400)
 
