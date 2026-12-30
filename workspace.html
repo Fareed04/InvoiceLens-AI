@@ -5,8 +5,20 @@
 <body><header><strong>InvoiceLens<span> AI</span></strong><small>INVOICE WORKSPACE &nbsp; / &nbsp; NGN</small></header>
 <main>
 <div class="bar"><div><small id="source">SYNTHETIC DEMO</small><h1>Review invoice</h1></div>
-<div><button id="assist">Extract with AI</button> <button id="demo">Load example</button> <button class="primary" id="upload">&uarr; Import invoice</button>
+<div><button id="assist">Extract with AI</button> <button class="primary" id="upload">&uarr; Import invoice</button>
 <input hidden type="file" id="file" accept=".pdf,.jpg,.jpeg,.png"></div></div>
+<div class="samples">
+<div><b>Try a sample invoice</b><div>No file needed. Pick a fictional invoice to test extraction.</div></div>
+<select id="sampleFile" aria-label="Sample invoice">
+<option value="CM-475.pdf">Cedar Mile · Line item error (PDF)</option>
+<option value="HL-204.pdf">Harbourleaf · Overcharge (PDF)</option>
+<option value="KR-618.jpg">Kora Ridge · Undercharge (JPG)</option>
+<option value="OD-352.png">Orchid Desk · Zero tax (PNG)</option>
+<option value="CP-931.pdf">Creekline · Decimal prices (PDF)</option>
+</select>
+<button class="primary" id="demo">Run sample</button>
+<a id="downloadSample" href="/samples/CM-475.pdf" download>Download sample</a>
+</div>
 <p id="notice" role="status">Choose a PDF (up to 5 pages), JPG or PNG &middot; 8 MB max. Use synthetic invoices only.</p>
 {% csrf_token %}
 <div class="grid">

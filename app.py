@@ -86,6 +86,11 @@ def excel(request):
     book.save(out)
     return HttpResponse(out.getvalue(),content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
-urlpatterns=[path('health',lambda request:JsonResponse({'status':'ok'})),path('',home),path('extract',upload),path('excel',excel),path('assets/<str:path>',serve,{'document_root':BASE/'assets'})]
+def sample_file(request, name):
+    if name not in {'CM-475.pdf','HL-204.pdf','KR-618.jpg','OD-352.png','CP-931.pdf'}:
+        return HttpResponse(status=404)
+    return serve(request,name,document_root=BASE/'InvoiceTests')
+
+urlpatterns=[path('samples/<str:name>',sample_file),path('health',lambda request:JsonResponse({'status':'ok'})),path('',home),path('extract',upload),path('excel',excel),path('assets/<str:path>',serve,{'document_root':BASE/'assets'})]
 if __name__=='__main__':
     execute_from_command_line([sys.argv[0],'runserver','127.0.0.1:8091','--noreload'])

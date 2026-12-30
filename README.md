@@ -4,6 +4,10 @@ Review an invoice alongside its original document, check line arithmetic and ask
 
 ## Try the demo
 
+[Open InvoiceLens AI](https://invoicelens-ai.onrender.com/) and click **Run sample**. The default fictional PDF has an incorrect carton amount. Compare the printed and calculated figures, then enable AI review and ask which item caused the discrepancy. Choose **Download sample** to try the same document in **Extract with AI**. No personal or company files are needed.
+
+## Run locally
+
 Use Python 3.13 with Poppler (pdfinfo, pdftotext, pdftoppm) and Tesseract with English data on PATH. From the project directory in PowerShell run
 
     python -m pip install -r requirements.txt

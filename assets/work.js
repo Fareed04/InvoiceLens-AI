@@ -116,14 +116,21 @@ $('#file').onchange=e=>{
  e.target.value=''
  importInvoice(file)
 }
-async function importInvoice(file){
- if(!file||$('#upload').disabled)return
- if(!['localhost','127.0.0.1'].includes(location.hostname)&&!confirm('This demo uploads the file to a public server for processing. Use fictional invoices only. Continue with a synthetic file?'))return
- const data=new FormData();data.append('file',file)
+async function importInvoice(file,sampleName=null){
+ if((!file&&!sampleName)||$('#upload').disabled)return
+ if(!sampleName&&!['localhost','127.0.0.1'].includes(location.hostname)&&!confirm('This demo uploads the file to a public server for processing. Use fictional invoices only. Continue with a synthetic file?'))return
+ $('#sampleFile').disabled=true
  $('#assist').disabled=$('#upload').disabled=$('#demo').disabled=$('#drop').disabled=true
  $('.editor').inert=true
  $('#notice').textContent='Reading invoice on the server. Scans may take a minute…'
  try{
+  if(sampleName){
+   const response=await fetch('/samples/'+encodeURIComponent(sampleName),{signal:AbortSignal.timeout(30000)})
+   if(!response.ok)throw Error('Sample unavailable. Try another invoice.')
+   const blob=await response.blob()
+   file=new File([blob],sampleName,{type:blob.type})
+  }
+  const data=new FormData();data.append('file',file)
   if(file.size>8000000)throw Error('Choose a file up to 8 MB.')
   const res=await post('/extract',data,AbortSignal.timeout(145000))
   if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Server unavailable. Refresh the page and retry.')
@@ -139,9 +146,14 @@ async function importInvoice(file){
    $('#raw').open=Boolean(payload.text)
    return
   }
+  if(sampleName){
+   $('#source').textContent='Fictional sample'
+   $('#notice').textContent=sampleName+' · Compare the figures, then enable AI review and ask “Do the line items and total match? Explain any differences.”'
+   return
+  }
   $('#notice').textContent=file.name+' · Compare every field and item with the original. Extraction may miss lines.'
  }catch(err){$('#notice').textContent='Import failed. Previous invoice retained. '+err.message}
- finally{$('#assist').disabled=$('#upload').disabled=$('#demo').disabled=$('#drop').disabled=false;$('.editor').inert=false}
+ finally{$('#sampleFile').disabled=$('#assist').disabled=$('#upload').disabled=$('#demo').disabled=$('#drop').disabled=false;$('.editor').inert=false}
 }
 function rows(d){
  return [['Supplier',d.vendor],['Invoice',d.number],['Date',d.date],['Currency','NGN'],['Description','Qty','Unit price','Printed amount','Calculated'],...d.items.map(i=>Object.values(i)),['Printed subtotal',d.printedSubtotal??''],['Calculated subtotal',d.subtotal],...['tax','expected','total','difference'].map(k=>[k,d[k]])]
@@ -162,7 +174,8 @@ async function download(ext){
 }
 for(const ext of ['xlsx','csv']) $('#'+ext).onclick=()=>download(ext).catch(e=>$('#notice').textContent=e.message)
 $('#add').onclick=()=>{add();render()}
-$('#demo').onclick=()=>{preview();load(sample);$('#notice').textContent='Synthetic example loaded.'}
+$('#sampleFile').onchange=()=>$('#downloadSample').href='/samples/'+encodeURIComponent($('#sampleFile').value)
+$('#demo').onclick=()=>importInvoice(null,$('#sampleFile').value)
 $('main').oninput=render
 $('#enable').onclick=()=>{
  const chat=$('#assistant').content.firstElementChild.cloneNode(true)

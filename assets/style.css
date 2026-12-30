@@ -153,3 +153,10 @@ main > .bar > div:last-child { display:flex; flex-wrap:wrap; gap:.5rem; }
 #checked{width:auto}
 #suggested{background:#f0f6f3;padding:1rem}
 #proposal .bar{margin-top:1rem}
+
+.samples{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem;padding:1rem 1.25rem;background:#e3f5ed;border:1px solid #bedfd3;border-radius:1rem;margin:1rem 0}
+.samples>div{flex:1 1 18rem}
+.samples>div div{font-size:.86rem;color:#46645e}
+.samples select{background:white;border:1px solid #afcec4;border-radius:.5rem;color:inherit;font:inherit;padding:.7rem;max-width:100%;min-width:0}
+.samples a{color:#075d50;font-size:.9rem;text-underline-offset:.2rem}
+@media(max-width:640px){.samples select{width:100%;font-size:.85rem}}

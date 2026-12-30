@@ -33,3 +33,9 @@ assert [doc[k] for k in ('printedSubtotal','tax','total')]==['10000.00','750.00'
 assert not app.parse('Description Qty Price VAT Total\nProfiles 10 1000 750 10750')['items']
 assert not app.parse('Example Metals\nUnreadable scan')['items']
 print('Wide table and incomplete data checks passed')
+
+for filename in results:
+    response=c.get('/samples/'+filename)
+    assert response.status_code==200 and b''.join(response.streaming_content)==(p/filename).read_bytes()
+assert c.get('/samples/expected.json').status_code==404
+print('Sample downloads passed')
