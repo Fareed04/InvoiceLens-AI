@@ -11,3 +11,12 @@ assert.ok(calculate({...doc,tax:''}).issues.length)
 doc.items[0][3]='40000'
 assert.ok(calculate(doc).issues.length)
 console.log('6 checks passed')
+
+const extractHelpers=new Function(src.slice(src.indexOf('function validateDraft'),src.indexOf('function showDraft'))+';return validateDraft')()
+const invoice={number:'CM-475',printedSubtotal:'21,000',total:'22500',tax:'1500',items:[{description:'Cartons',quantity:'20',unitPrice:'850',printedAmount:'18000'},{description:'Tape',quantity:'5',unitPrice:'600',printedAmount:'3000'}]}
+assert.equal(calculate(extractHelpers(invoice)).difference,1000)
+assert.equal(extractHelpers({items:[],number:'A'}).total,'')
+assert.throws(()=>extractHelpers({...invoice,total:'1e5'}))
+assert.throws(()=>extractHelpers({...invoice,items:Array(101).fill({})}))
+assert.throws(()=>extractHelpers({...invoice,items:[{quantity:'-3'}]}))
+console.log('AI draft checks passed')

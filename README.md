@@ -51,3 +51,9 @@ For hosting, set APP_HOST to the exact hostname without scheme or path and regis
 [Deploy on Render](https://render.com/deploy?repo=https://github.com/Fareed04/InvoiceLens-AI)
 
 Use the free Docker web service defined in render.yaml. After the service starts, register its exact hostname with TensorPass and set TENSORPASS_SITE_KEY in the service environment. Redeploy and test the chat. No portfolio key is included. The health endpoint is /health. Auto-deploys are disabled. The demo limits requests per endpoint per worker, so use synthetic documents only.
+
+## Optional AI extraction
+
+Choose **Extract with AI**. Attach one fictional NGN invoice (PDF, PNG or JPEG) to the TensorPass chat and ask "Extract this invoice." If the provider cannot read a scan, import it first, then use **Copy OCR text** and review the text before pasting into chat. Providers may process or train on submitted content. Never use confidential invoices.
+
+The propose_invoice tool stages a candidate without changing the editor. Compare every value with the original, then discard or check the confirmation box and apply. Applying replaces all editor fields and removes the previous preview. Keep your source open separately. The calculator uses quantities and prices independently of printed amounts. Model support varies and a text response alone does not populate the editor.
