@@ -55,10 +55,16 @@ SUMMARY = re.compile(
 def parse(text):
     doc=dict(vendor='',number='',date='',printedSubtotal='',tax='',total='',items=[])
     columns=None
+    continuation=False
     for raw in text.splitlines():
         line=re.sub(r'(?i)\bNGN\b|₦|[|¦]',' ',raw).strip()
         line=re.sub(r'\s+',' ',line)
         if not line: continue
+        if continuation and re.fullmatch(r'[A-Za-z][A-Za-z /-]{2,70}',line) and not line.isupper() and not re.match(r'(notes?|payment|bank|terms|total|vat|tax|delivery|discount|subtotal|amount|signature|prepared|approved|invoice|page)\b',line,re.I):
+            doc['items'][-1][0]+=' '+line
+            continuation=False
+            continue
+        continuation=False
         tags=list(META.finditer(line))
         if tags:
             for tag in tags:
@@ -96,6 +102,7 @@ def parse(text):
                     continue
             elif len(nums)>2:
                 continue
+            continuation=bool(columns and len(columns)>2)
             doc['items'].append([desc,qty,nums[0],nums[1] if len(nums)>1 else ''])
         elif not doc['vendor'] and not re.match(r'^(?:tax )?invoice\b',line,re.I) and not re.search(r'\d',line):
             doc['vendor']=line
