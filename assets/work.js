@@ -101,7 +101,7 @@ function preview(file){
  if(url)URL.revokeObjectURL(url)
  url=null
  if(!file){
-  box.innerHTML='<article><small>ATLAS OFFICE &nbsp; / &nbsp; DEMO</small><h2>Invoice DEMO-042</h2><p>29 December 2026 · NGN</p><hr><div>Paper · 4 × 12,500 <b>50,000</b></div><div>Toner · 2 × 7,500 <b>15,000</b></div><div>Tax <b>4,875</b></div><hr><div>Invoice total <b>71,875</b></div></article>'
+  box.append($('#demoDocument').content.cloneNode(true))
   return
  }
  const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name)
@@ -122,6 +122,7 @@ async function importInvoice(file,sampleName=null){
  $('#sampleFile').disabled=true
  $('#assist').disabled=$('#upload').disabled=$('#demo').disabled=$('#drop').disabled=true
  $('.editor').inert=true
+ $('.grid').setAttribute('aria-busy','true')
  $('#notice').textContent='Reading invoice on the server. Scans may take a minute…'
  try{
   if(sampleName){
@@ -153,7 +154,11 @@ async function importInvoice(file,sampleName=null){
   }
   $('#notice').textContent=file.name+' · Compare every field and item with the original. Extraction may miss lines.'
  }catch(err){$('#notice').textContent='Import failed. Previous invoice retained. '+err.message}
- finally{$('#sampleFile').disabled=$('#assist').disabled=$('#upload').disabled=$('#demo').disabled=$('#drop').disabled=false;$('.editor').inert=false}
+ finally {
+  $('#sampleFile').disabled=$('#assist').disabled=$('#upload').disabled=$('#demo').disabled=$('#drop').disabled=false
+  $('.editor').inert=false
+  $('.grid').removeAttribute('aria-busy')
+ }
 }
 function rows(d){
  return [['Supplier',d.vendor],['Invoice',d.number],['Date',d.date],['Currency','NGN'],['Description','Qty','Unit price','Printed amount','Calculated'],...d.items.map(i=>Object.values(i)),['Printed subtotal',d.printedSubtotal??''],['Calculated subtotal',d.subtotal],...['tax','expected','total','difference'].map(k=>[k,d[k]])]

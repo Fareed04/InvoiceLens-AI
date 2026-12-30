@@ -3,54 +3,104 @@
 <title>InvoiceLens AI &middot; Invoice workspace</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Crect%20width%3D'32'%20height%3D'32'%20rx%3D'7'%20fill%3D'%23086957'%2F%3E%3Cpath%20fill%3D'white'%20d%3D'M6%204h13l5%205v17H6z'%2F%3E%3Cpath%20stroke%3D'%23086957'%20stroke-width%3D'2'%20d%3D'M9%209h8M9%2013h5'%2F%3E%3Cpath%20stroke%3D'%23073e38'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20d%3D'M22%2022l5%205'%2F%3E%3Ccircle%20cx%3D'19'%20cy%3D'19'%20r%3D'5.5'%20fill%3D'%2373efd1'%20stroke%3D'%23073e38'%20stroke-width%3D'3'%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="/assets/style.css?v={{ revision }}"></head>
-<body><header><strong>InvoiceLens<span> AI</span></strong><small>INVOICE WORKSPACE &nbsp; / &nbsp; NGN</small></header>
-<main>
-<div class="bar"><div><small id="source">SYNTHETIC DEMO</small><h1>Review invoice</h1></div>
-<div><button id="assist">Extract with AI</button> <button class="primary" id="upload">&uarr; Import invoice</button>
-<input hidden type="file" id="file" accept=".pdf,.jpg,.jpeg,.png"></div></div>
-<div class="samples">
-<div><b>Try a sample invoice</b><div>No file needed. Pick a fictional invoice to test extraction.</div></div>
-<select id="sampleFile" aria-label="Sample invoice">
-<option value="CM-475.pdf">Cedar Mile · Line item error (PDF)</option>
-<option value="HL-204.pdf">Harbourleaf · Overcharge (PDF)</option>
-<option value="KR-618.jpg">Kora Ridge · Undercharge (JPG)</option>
-<option value="OD-352.png">Orchid Desk · Zero tax (PNG)</option>
-<option value="CP-931.pdf">Creekline · Decimal prices (PDF)</option>
-</select>
-<button class="primary" id="demo">Run sample</button>
-<a id="downloadSample" href="/samples/CM-475.pdf" download>Download sample</a>
-</div>
-<p id="notice" role="status">Choose a PDF (up to 5 pages), JPG or PNG &middot; 8 MB max. Use synthetic invoices only.</p>
-{% csrf_token %}
-<div class="grid">
-<div class="original">
-<div class="bar"><h2>Original invoice</h2><button id="expand" aria-expanded="false">Expand</button></div>
-<button id="drop">Drop a PDF or image here, or browse files</button>
-<div id="preview"></div>
-</div>
-<div class="editor">
-<div id="flag" role="status"></div>
-<section><h2>Invoice details</h2>
-<div class="fields"><label>Supplier<input id="vendor"></label><label>Invoice number<input id="number"></label><label>Invoice date<input id="date" placeholder="DD/MM/YYYY"></label></div>
-<details id="raw" hidden><summary>Compare with extracted text</summary><pre></pre></details>
-<h2>Line items</h2>
-<div class="line legend"><span>Description</span><span>Qty</span><span>Unit price</span><span>Printed amount</span></div>
-<div id="items"></div><button id="add">+ Add item</button>
-<p>Leave printed amounts blank if absent. Totals use quantity &times; unit price.</p>
-</section>
-<aside><section class="totals">
-<h2>Reconciliation</h2>
-<div class="bar">Calculated subtotal <b id="subtotal"></b></div>
-<label class="bar">Printed subtotal<input id="printedSubtotal" placeholder="Optional" inputmode="decimal"></label>
-<label class="bar">Stated tax<input id="tax" inputmode="decimal"></label>
-<div class="bar expected">Expected total <b id="expected"></b></div>
-<label class="bar">Invoice total<input id="total" inputmode="decimal"></label>
-<div class="bar"><button id="xlsx">Export Excel</button><button id="csv">Export CSV</button></div>
-</section>
-<section class="ai"><small>TENSORPASS / AI CONNECT</small><h2>Ask about this invoice</h2>
-<p>Check the figures first. Chat can share the current invoice fields with your AI provider. The server processes your file. Use synthetic invoices only.</p>
-<button id="enable" class="primary">Enable AI review</button><p id="status"></p></section></aside></div></div>
+<body>
+<header>
+  <div class="bar shell">
+    <strong class="brand"><img alt="" width="32" height="32" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Crect%20width%3D'32'%20height%3D'32'%20rx%3D'7'%20fill%3D'%23086957'%2F%3E%3Cpath%20fill%3D'white'%20d%3D'M6%204h13l5%205v17H6z'%2F%3E%3Cpath%20stroke%3D'%23086957'%20stroke-width%3D'2'%20d%3D'M9%209h8M9%2013h5'%2F%3E%3Cpath%20stroke%3D'%23073e38'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20d%3D'M22%2022l5%205'%2F%3E%3Ccircle%20cx%3D'19'%20cy%3D'19'%20r%3D'5.5'%20fill%3D'%2373efd1'%20stroke%3D'%23073e38'%20stroke-width%3D'3'%2F%3E%3C%2Fsvg%3E">InvoiceLens<span>AI</span></strong>
+    <span class="currency">Nigerian naira <b>NGN</b></span>
+  </div>
+</header>
+<main class="shell">
+  <div class="bar heading">
+    <h1>Invoice review</h1>
+    <div class="actions">
+      <button id="assist"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3ZM19 2v6m-3-3h6"/></svg>Extract with AI</button>
+      <button class="primary" id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></svg>Import invoice</button>
+      <input hidden type="file" id="file" accept=".pdf,.jpg,.jpeg,.png">
+    </div>
+  </div>
+  <div class="samples">
+    <label for="sampleFile">Try a sample invoice<span>Test extraction without uploading your own file.</span></label>
+    <select id="sampleFile" aria-label="Sample invoice">
+    <option value="CM-475.pdf">Cedar Mile · Line item error (PDF)</option>
+    <option value="HL-204.pdf">Harbourleaf · Overcharge (PDF)</option>
+    <option value="KR-618.jpg">Kora Ridge · Undercharge (JPG)</option>
+    <option value="OD-352.png">Orchid Desk · Zero tax (PNG)</option>
+    <option value="CP-931.pdf">Creekline · Decimal prices (PDF)</option>
+    </select>
+    <button id="demo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg>Run sample</button>
+    <a id="downloadSample" href="/samples/CM-475.pdf" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 20h16"/></svg>Download sample</a>
+  </div>
+  <p id="notice" role="status">Use fictional invoices only. Files are processed on the server. PDF (up to 5 pages), JPG or PNG · 8 MB max.</p>
+  {% csrf_token %}
+  <div class="grid">
+    <section class="original">
+      <div class="bar">
+        <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></svg>Original invoice</h2>
+        <button id="expand" aria-controls="preview" aria-expanded="false">Expand</button>
+      </div>
+      <button id="drop">Drop a PDF or image here, or browse files</button>
+      <div id="preview"></div>
+    </section>
+    <div class="editor">
+      <div id="flag" role="status"></div>
+      <section class="details">
+        <div class="bar">
+          <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l1-5L17 3l4 4L9 19zM14 6l4 4"/></svg>Invoice details</h2>
+          <span id="source">Synthetic demo</span>
+        </div>
+        <div class="fields">
+          <label>Supplier<input id="vendor"></label>
+          <label>Invoice number<input id="number"></label>
+          <label>Invoice date<input id="date" placeholder="DD/MM/YYYY"></label>
+        </div>
+        <details id="raw" hidden><summary>Compare with extracted text</summary><pre></pre></details>
+        <h3>Line items</h3>
+        <div class="line legend"><span>Description</span><span>Qty</span><span>Unit price</span><span>Printed amount</span></div>
+        <div id="items"></div>
+        <div class="bar foot">
+          <button id="add">+ Add item</button>
+          <p>Totals use quantity × unit price. Printed amounts are optional.</p>
+        </div>
+      </section>
+      <aside>
+        <section class="totals">
+          <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 6V4H5l8 8-8 8h14v-2"/></svg>Reconciliation</h2>
+          <div class="bar">Calculated subtotal <b id="subtotal"></b></div>
+          <label class="bar">Printed subtotal<input id="printedSubtotal" placeholder="Optional" inputmode="decimal"></label>
+          <label class="bar">Stated tax<input id="tax" inputmode="decimal"></label>
+          <div class="bar expected">Expected total <b id="expected"></b></div>
+          <label class="bar">Invoice total<input id="total" inputmode="decimal"></label>
+          <div class="bar"><button id="xlsx"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 20h16"/></svg>Excel</button><button id="csv"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 20h16"/></svg>CSV</button></div>
+          </section>
+        <section class="ai">
+          <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3ZM19 2v6m-3-3h6"/></svg>AI review</h2>
+          <p>Ask why a total differs or draft a message to the supplier.</p>
+          <button id="enable" class="primary">Enable AI review</button>
+          <p id="status" role="status"></p>
+          <small>TensorPass AI Connect can share these fields with your AI provider. Use fictional data only.</small>
+        </section>
+      </aside>
+    </div>
+  </div>
 </main>
+<template id="demoDocument">
+  <article>
+    <div class="letterhead">Atlas Office <small>Demo</small></div>
+    <h3>Invoice DEMO-042</h3>
+    <p>29 December 2026 · NGN</p>
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Paper</td><td>4</td><td>12,500</td><td>50,000</td></tr>
+        <tr><td>Toner</td><td>2</td><td>7,500</td><td>15,000</td></tr>
+        <tr><td colspan="3">Subtotal</td><td>65,000</td></tr>
+        <tr><td colspan="3">Tax</td><td>4,875</td></tr>
+      </tbody>
+      <tfoot><tr><th colspan="3">Invoice total</th><td>71,875</td></tr></tfoot>
+    </table>
+  </article>
+</template>
 <dialog id="extraction" aria-labelledby="extractTitle">
 <div class="bar"><h2 id="extractTitle">Extract with AI</h2><button id="dismiss">Close</button></div>
 <p>Use fictional NGN invoices only. Attach one PDF, PNG or JPEG in the chat, or paste text. Your AI provider receives what you send and may use it for training. Scans require an image-capable model.</p>
