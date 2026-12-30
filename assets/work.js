@@ -15,6 +15,7 @@ function load(doc,text='',source='Synthetic demo'){
  $('#source').textContent=source
  $('#items').replaceChildren()
  ;(doc.items.length?doc.items:[[]]).forEach(add)
+ $('#raw').open=false
  $('#raw').hidden=!text
  $('pre').textContent=text
  render()
@@ -117,6 +118,7 @@ $('#file').onchange=e=>{
 }
 async function importInvoice(file){
  if(!file||$('#upload').disabled)return
+ if(!['localhost','127.0.0.1'].includes(location.hostname)&&!confirm('This demo uploads the file to a public server for processing. Use fictional invoices only. Continue with a synthetic file?'))return
  const data=new FormData();data.append('file',file)
  $('#upload').disabled=$('#demo').disabled=$('#drop').disabled=true
  $('.editor').inert=true
@@ -128,7 +130,15 @@ async function importInvoice(file){
   const payload=await res.json()
   if(!res.ok)throw Error(payload.error)
   preview(file)
-  load(payload.doc,payload.text,'Imported invoice')
+  const doc=payload.doc
+  const missing=['vendor','number','date','tax','total'].filter(k=>!doc[k]).map(k=>({vendor:'supplier',number:'invoice number'}[k]||k))
+  if(!doc.items.length) missing.push('line items')
+  load(doc,payload.text,missing.length?'Partial import':'Imported invoice')
+  if(missing.length){
+   $('#notice').textContent='Could not identify '+missing.join(', ')+'. Compare with the original and enter missing details manually.'
+   $('#raw').open=Boolean(payload.text)
+   return
+  }
   $('#notice').textContent=file.name+' · Compare every field and item with the original. Extraction may miss lines.'
  }catch(err){$('#notice').textContent='Import failed. Previous invoice retained. '+err.message}
  finally{$('#upload').disabled=$('#demo').disabled=$('#drop').disabled=false;$('.editor').inert=false}
